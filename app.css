@@ -1,0 +1,14 @@
+[hidden] { display: none !important; }
+nav { display: flex; gap: 16px; align-items: center; padding: 12px 16px; background: var(--sky); }
+nav strong { margin-right: auto; }
+nav a { color: inherit; }
+#map { height: 48vh; }
+main { padding: 16px; }
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+#search { display: flex; gap: 8px; }
+#search input { margin: 0; }
+#results button { display: block; width: 100%; text-align: left; padding: 10px; margin-top: 4px; }
+.check input { display: inline; width: auto; }
+.check { margin-top: 12px; font-weight: 400; }
+.primary { margin-bottom: 8px; }
+li { margin-bottom: 12px; }
