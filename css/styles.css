@@ -1,0 +1,19 @@
+:root { --sky: #38bdf8; --ink: #000; --paper: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Sora, system-ui, sans-serif; background: var(--paper); color: var(--ink); }
+header { background: var(--sky); padding: 40px 24px 24px; }
+h1 { margin: 0; font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
+.route { position: relative; height: 3px; margin: 24px 6px 4px; background: var(--ink); }
+.route::before, .route::after { content: ""; position: absolute; top: -6px; width: 15px; height: 15px; background: var(--ink); }
+.route::before { left: -6px; border-radius: 50%; }
+.route::after { right: -6px; }
+main { max-width: 420px; margin: 0 auto; padding: 24px; }
+.tabs { display: flex; gap: 24px; margin-bottom: 16px; }
+.tabs button { border: 0; border-bottom: 4px solid transparent; background: none; padding: 8px 0; font: inherit; font-weight: 600; color: inherit; }
+.tabs button[aria-pressed="true"] { border-color: var(--sky); }
+fieldset { border: 0; padding: 0; margin: 0; }
+label { display: block; margin-bottom: 14px; font-weight: 600; }
+input, select { display: block; width: 100%; margin-top: 4px; padding: 12px; border: 2px solid var(--ink); border-radius: 6px; font: inherit; background: var(--paper); color: var(--ink); }
+.primary { width: 100%; padding: 14px; border: 0; border-radius: 6px; background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; }
+.primary:disabled { opacity: .5; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kongo Rides</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Kongo Rides</h1>
+    <div class="route" aria-hidden="true"></div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button type="button" id="tab-in" aria-pressed="true">Sign in</button>
+      <button type="button" id="tab-up" aria-pressed="false">Sign up</button>
+    </div>
+    <form id="form">
+      <fieldset id="signup" hidden disabled>
+        <label>I am a
+          <select name="role"><option value="rider">Rider</option><option value="driver">Driver</option></select>
+        </label>
+        <label>Full name <input name="fullName" required autocomplete="name"></label>
+        <label>Phone <input name="phone" type="tel" required autocomplete="tel"></label>
+        <fieldset id="car" hidden disabled>
+          <label>Vehicle <input name="vehicle" required placeholder="Toyota Vitz, white"></label>
+          <label>Number plate <input name="plate" required></label>
+        </fieldset>
+      </fieldset>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" required minlength="6"></label>
+      <p id="message" role="alert"></p>
+      <button class="primary" id="submit">Sign in</button>
+    </form>
+  </main>
+  <script type="module">
+    import { signIn, signUp, getProfile } from './js/auth.js';
+    const $ = (id) => document.getElementById(id);
+    const form = $('form');
+    let isSignUp = false;
+
+    function show(up) {
+      isSignUp = up;
+      $('signup').hidden = $('signup').disabled = !up;
+      $('tab-in').setAttribute('aria-pressed', !up);
+      $('tab-up').setAttribute('aria-pressed', up);
+      $('submit').textContent = up ? 'Sign up' : 'Sign in';
+      $('message').textContent = '';
+    }
+    $('tab-in').onclick = () => show(false);
+    $('tab-up').onclick = () => show(true);
+    form.elements.role.onchange = (e) => {
+      $('car').hidden = $('car').disabled = e.target.value !== 'driver';
+    };
+
+    async function goHome() {
+      const profile = await getProfile();
+      if (profile) location.replace(profile.role + '.html');
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      $('submit').disabled = true;
+      $('message').textContent = '';
+      try {
+        if (isSignUp) {
+          if (!(await signUp(values))) {
+            show(false);
+            $('message').textContent = 'Check your email to confirm your account, then sign in.';
+            return;
+          }
+        } else {
+          await signIn(values.email, values.password);
+        }
+        await goHome();
+      } catch (err) {
+        $('message').textContent = err.message;
+      } finally {
+        $('submit').disabled = false;
+      }
+    };
+    goHome().catch((err) => { $('message').textContent = err.message; });
+  </script>
+</body>
+</html>
