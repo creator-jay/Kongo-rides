@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kongo Rides: Rider</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/app.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="icons/logo.svg">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
-  <nav><strong>Kongo Rides</strong> <a href="history.html">History</a> <button id="out" type="button">Sign out</button></nav>
+  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span> <a href="history.html">History</a> <button id="out" type="button">Sign out</button></nav>
   <div id="map"></div>
   <main>
     <p id="message" role="alert"></p>
@@ -29,5 +30,6 @@
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script type="module" src="js/rider.js"></script>
+  <script type="module" src="js/theme.js"></script>
 </body>
 </html>
