@@ -39,6 +39,7 @@
       <button class="primary" id="submit">Sign in</button>
     </form>
   </main>
+  <script type="module" src="js/theme.js"></script>
   <script type="module">
     import { signIn, signUp, getProfile } from './js/auth.js';
     const $ = (id) => document.getElementById(id);
@@ -92,6 +93,5 @@
     };
     goHome().catch((err) => { $('message').textContent = err.message; });
   </script>
-  <script type="module" src="js/theme.js"></script>
 </body>
 </html>

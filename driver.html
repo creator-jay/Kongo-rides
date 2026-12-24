@@ -4,34 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kongo Rides: Driver</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="icons/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="css/theme.css">
 </head>
-<body>
-  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span> <a href="history.html">History</a> <button id="out" type="button">Sign out</button></nav>
+<body class="tabbed">
+  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span><button id="out" type="button">Sign out</button></nav>
   <div id="map"></div>
   <main>
-    <h2 id="status">Loading...</h2>
+    <h2 id="status" aria-live="polite">Loading...</h2>
     <p id="message" role="alert"></p>
-    <button class="primary" id="toggle" hidden>Go online</button>
+    <button type="button" class="primary" id="toggle" hidden>Go online</button>
     <section id="offer" hidden>
       <p id="offer-text"></p>
-      <button class="primary" id="accept">Accept</button><button class="primary" id="decline">Decline</button>
+      <button type="button" class="primary" id="accept">Accept</button><button type="button" class="primary" id="decline">Decline</button>
     </section>
     <section id="trip" hidden>
       <p id="places"></p>
-      <button class="primary" id="arrived">Arrived</button>
-      <button class="primary" id="start">Start trip</button>
-      <button class="primary" id="end">End trip</button>
-      <div id="confirm" hidden><button class="primary" id="paid">Cash received, finish trip</button></div>
-      <button class="primary" id="cancel">Cancel ride</button>
+      <div class="row"><a id="call" class="chip">Call client</a><a class="chip" href="tel:999">Emergency 999</a></div>
+      <div id="chat" hidden><h2>Chat</h2><div id="log" aria-live="polite"></div><form id="send" class="row"><input id="text" maxlength="500" placeholder="Message" aria-label="Message"><button class="chip">Send</button></form></div>
+      <button type="button" class="primary" id="arrived">Arrived</button>
+      <button type="button" class="primary" id="start">Start trip</button>
+      <button type="button" class="primary" id="end">End trip</button>
+      <div id="confirm" hidden><button type="button" class="primary" id="paid">Cash received, finish trip</button></div>
+      <button type="button" class="primary" id="cancel">Cancel ride</button>
     </section>
   </main>
+  <div id="tabs" class="glass"><a href="driver.html" aria-current="page">Home</a><a href="history.html">Activity</a><a href="account.html">Account</a></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script type="module" src="js/driver.js"></script>
   <script type="module" src="js/theme.js"></script>
+  <script type="module" src="js/driver.js"></script>
 </body>
 </html>

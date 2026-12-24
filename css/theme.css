@@ -70,3 +70,34 @@ summary { padding:10px 0; font-weight:700; }
 #tabs a { padding:4px 16px; text-decoration:none; font-weight:700; }
 #tabs a[aria-current] { border-bottom:3px solid var(--ink); }
 .tabbed main { padding-bottom:100px; } .tabbed #theme { bottom:84px; }
+/* smoothness and accessibility */
+html { scroll-behavior:smooth; }
+main { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scroll-behavior:smooth; }
+button, a, .option, .chip { -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .15s ease, background-color .2s ease, border-color .2s ease, opacity .2s ease; }
+main button, main a.chip, nav a, nav button, #tabs a { min-height:44px; }
+nav a, #tabs a { display:inline-flex; align-items:center; }
+main > section:not([hidden]), #results > *, #places > * { animation:rise .3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity:0; transform:translateY(12px); } }
+#message:empty { display:none; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+/* yellow location dot */
+.me-dot { border-radius:50%; background:#ffcc00; border:3px solid #fff; box-shadow:0 0 0 1px #000; animation:ping 1.8s ease-out infinite; }
+@keyframes ping { from { box-shadow:0 0 0 0 rgba(255,204,0,.8); } to { box-shadow:0 0 0 22px rgba(255,204,0,0); } }
+/* clear map and calm type */
+:root[data-theme="dark"] .leaflet-tile { filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.95); }
+:root:not([data-theme="dark"]) .leaflet-tile { filter:none; }
+body { font-size:clamp(15px,.4vw + 14px,17px); line-height:1.6; -webkit-font-smoothing:antialiased; }
+h2 { letter-spacing:-.02em; margin-bottom:14px; }
+main p { margin:10px 0; max-width:48ch; }
+main { min-height:0; max-height:52dvh; }
+.tabbed main { min-height:48dvh; max-height:56dvh; }
+.option small { display:block; font-weight:400; font-size:.8rem; opacity:.75; }
+select { min-height:48px; }
+.phone { display:flex; gap:8px; }
+table { width:100%; border-collapse:collapse; } td { padding:8px 4px; border-bottom:1px solid var(--edge); vertical-align:top; }
+@media (prefers-reduced-motion:reduce) { .me-dot { animation:none; } }
+/* theme button sits beside the tab bar, never over actions */
+.tabbed #tabs { right:80px; max-width:none; }
+.tabbed #theme { right:12px; bottom:calc(8px + env(safe-area-inset-bottom,0px)); }
+@media (max-width:699px) { .tabbed #map { bottom:48dvh; } }
+@media (min-width:700px) { .tabbed #tabs { left:calc(50% - 292px); right:auto; width:504px; } .tabbed #theme { right:calc(50% - 292px); } }

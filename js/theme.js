@@ -15,3 +15,12 @@ button.onclick = () => {
   try { localStorage.setItem('theme', next); } catch {}
 };
 document.body.append(button);
+
+// Never fail silently: show a plain message when something goes wrong
+const report = () => {
+  const box = document.getElementById('message');
+  if (box) box.textContent = navigator.onLine ? 'Something went wrong. Refresh the page and try again.' : 'You are offline. Check your connection.';
+};
+addEventListener('unhandledrejection', report);
+addEventListener('offline', report);
+document.getElementById('status')?.setAttribute('aria-live', 'polite');

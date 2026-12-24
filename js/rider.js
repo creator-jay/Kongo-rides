@@ -50,7 +50,7 @@ async function plan() {
   route = found;
   line?.remove();
   line = L.polyline(route.path, { color: '#000', weight: 4 }).addTo(map);
-  map.fitBounds(line.getBounds(), { padding: [30, 30] });
+  map.fitBounds(line.getBounds(), { paddingTopLeft: [30, 90], paddingBottomRight: [30, 40] });
   $('summary').textContent = `${drop.label.split(',')[0]}: ${route.distanceKm.toFixed(1)} km, about ${Math.ceil(route.durationMin)} min`;
   renderOptions();
   view('choose');
