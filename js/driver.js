@@ -6,7 +6,7 @@ import { $, say, show, rpc, rows, every, safely } from './ui.js';
 
 const me = await requireRole('driver');
 const map = createMap('map');
-let online = false, position, watch, offer, ride, routeKey, line;
+let client, online = false, position, watch, offer, ride, routeKey, line;
 
 const myRow = () => rows(supabase.from('drivers').select('approved,is_online').eq('profile_id', me.id).single());
 const send = () => rpc('update_driver_location', { p_lat: position.latitude, p_lng: position.longitude });
@@ -83,8 +83,12 @@ every(3000, async () => {
   show('trip', !!ride);
   if (ride) {
     show('offer', false);
-    $('status').textContent = { accepted: 'Head to the pickup.', arrived: 'Waiting for your rider.', in_progress: 'Trip in progress.' }[ride.status];
-    $('places').textContent = `${ride.pickup_text} to ${ride.drop_text}. About KES ${ride.est_fare}.`;
+    if (client?.ride !== ride.id) {
+      const p = await rows(supabase.from('profiles').select('full_name,phone').eq('id', ride.rider_id).maybeSingle());
+      client = { ride: ride.id, name: p?.full_name || 'your client', phone: p?.phone || 'not given' };
+    }
+    $('status').textContent = { accepted: 'Head to the pickup.', arrived: `Waiting for ${client.name}.`, in_progress: 'Trip in progress.' }[ride.status];
+    $('places').textContent = `${client.name}, ${client.phone}. ${ride.pickup_text} to ${ride.drop_text}. About KES ${ride.est_fare}.`;
     show('arrived', ride.status === 'accepted');
     show('start', ride.status === 'arrived');
     show('cancel', ride.status !== 'in_progress');

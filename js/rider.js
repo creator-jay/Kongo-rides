@@ -10,6 +10,7 @@ $('out').onclick = signOut;
 const me = await requireRole('rider');
 const settings = await rows(supabase.from('fare_settings').select('*').single());
 const map = createMap('map');
+$('query').placeholder = `Where to, ${me.full_name.split(' ')[0]}?`;
 const OPEN = ['requested', 'searching', 'accepted', 'arrived', 'in_progress'];
 const TEXT = {
   requested: 'Finding a driver...', searching: 'Finding a driver...', accepted: 'Your driver is on the way.',
@@ -80,7 +81,8 @@ every(3000, async () => {
   if (!rideId) return;
   let ride = await rows(supabase.from('rides').select('*').eq('id', rideId).single());
   if (['requested', 'searching'].includes(ride.status)) {
-    ride.status = await rpc('advance_ride', { p_ride_id: rideId });
+    await rpc('advance_ride', { p_ride_id: rideId });
+    ride = await rows(supabase.from('rides').select('*').eq('id', rideId).single());
   }
   const live = OPEN.includes(ride.status);
   setPin(map, 'pickup', ride.pickup_lat, ride.pickup_lng, 'Pickup');
