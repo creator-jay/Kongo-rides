@@ -1,16 +1,12 @@
 import { supabase } from './supabaseClient.js';
 import { requireRole, signOut } from './auth.js';
-import { createMap, setPin, removePin, showMe } from './map.js';
-import { notify } from './notify.js';
+import { createMap, setPin, removePin } from './map.js';
 import { getRoute } from './routing.js';
-import { syncChat } from './chat.js';
 import { $, say, show, rpc, rows, every, safely } from './ui.js';
 
 const me = await requireRole('driver');
 const map = createMap('map');
-let alerted;
-navigator.geolocation.getCurrentPosition(({ coords }) => { showMe(map, coords.latitude, coords.longitude); map.setView([coords.latitude, coords.longitude], 16); }, () => {}, { enableHighAccuracy: true });
-let client, online = false, position, watch, offer, ride, routeKey, line;
+let online = false, position, watch, offer, ride, routeKey, line;
 
 const myRow = () => rows(supabase.from('drivers').select('approved,is_online').eq('profile_id', me.id).single());
 const send = () => rpc('update_driver_location', { p_lat: position.latitude, p_lng: position.longitude });
@@ -18,7 +14,7 @@ const send = () => rpc('update_driver_location', { p_lat: position.latitude, p_l
 function startWatching() {
   return new Promise((resolve, reject) => {
     watch = navigator.geolocation.watchPosition(
-      ({ coords }) => { position = coords; showMe(map, coords.latitude, coords.longitude); resolve(); },
+      ({ coords }) => { position = coords; setPin(map, 'car', coords.latitude, coords.longitude, 'You'); resolve(); },
       (err) => { if (err.code === err.PERMISSION_DENIED || !position) reject(new Error('Turn on location to go online.')); },
       { enableHighAccuracy: true },
     );
@@ -85,17 +81,10 @@ every(3000, async () => {
   $('toggle').textContent = online ? 'Go offline' : 'Go online';
   $('status').textContent = !approved ? 'Waiting for approval.' : online ? 'Online. Waiting for requests.' : 'You are offline.';
   show('trip', !!ride);
-  await syncChat(ride?.id, me.id);
   if (ride) {
     show('offer', false);
-    if (client?.ride !== ride.id) {
-      const p = await rows(supabase.from('profiles').select('full_name,phone').eq('id', ride.rider_id).maybeSingle());
-      client = { ride: ride.id, name: p?.full_name || 'your client', phone: p?.phone || 'not given' };
-    }
-    $('status').textContent = { accepted: 'Head to the pickup.', arrived: `Waiting for ${client.name}.`, in_progress: 'Trip in progress.' }[ride.status];
-    $('places').textContent = `${client.name}, ${client.phone}. ${ride.pickup_text} to ${ride.drop_text}. About KES ${ride.est_fare}.`;
-    if (ride.category === 'parcel') $('places').textContent += ` Parcel: ${ride.parcel_note || 'no description'}. Receiver: ${ride.recipient_name}, ${ride.recipient_phone}.`;
-    $('call').href = `tel:${client.phone}`;
+    $('status').textContent = { accepted: 'Head to the pickup.', arrived: 'Waiting for your rider.', in_progress: 'Trip in progress.' }[ride.status];
+    $('places').textContent = `${ride.pickup_text} to ${ride.drop_text}. About KES ${ride.est_fare}.`;
     show('arrived', ride.status === 'accepted');
     show('start', ride.status === 'arrived');
     show('cancel', ride.status !== 'in_progress');
@@ -111,6 +100,5 @@ every(3000, async () => {
   }
   offer = online ? (await rpc('get_my_offer'))[0] : null;
   show('offer', !!offer);
-  if (offer && alerted !== offer.offer_id) { alerted = offer.offer_id; notify(`New ${offer.category_name} request, KES ${offer.est_fare}`); }
-  if (offer) $('offer-text').textContent = `${offer.category_name}: ${offer.pickup_text} to ${offer.drop_text}. About KES ${offer.est_fare}. ${offer.seconds_left}s left.`;
+  if (offer) $('offer-text').textContent = `${offer.pickup_text} to ${offer.drop_text}. About KES ${offer.est_fare}. ${offer.seconds_left}s left.`;
 });
