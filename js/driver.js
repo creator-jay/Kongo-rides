@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient.js';
 import { requireRole, signOut } from './auth.js';
 import { createMap, setPin, removePin } from './map.js';
 import { getRoute } from './routing.js';
+import { syncChat } from './chat.js';
 import { $, say, show, rpc, rows, every, safely } from './ui.js';
 
 const me = await requireRole('driver');
@@ -81,6 +82,7 @@ every(3000, async () => {
   $('toggle').textContent = online ? 'Go offline' : 'Go online';
   $('status').textContent = !approved ? 'Waiting for approval.' : online ? 'Online. Waiting for requests.' : 'You are offline.';
   show('trip', !!ride);
+  await syncChat(ride?.id, me.id);
   if (ride) {
     show('offer', false);
     if (client?.ride !== ride.id) {
