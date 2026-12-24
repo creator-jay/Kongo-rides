@@ -89,6 +89,8 @@ every(3000, async () => {
     }
     $('status').textContent = { accepted: 'Head to the pickup.', arrived: `Waiting for ${client.name}.`, in_progress: 'Trip in progress.' }[ride.status];
     $('places').textContent = `${client.name}, ${client.phone}. ${ride.pickup_text} to ${ride.drop_text}. About KES ${ride.est_fare}.`;
+    if (ride.category === 'parcel') $('places').textContent += ` Parcel: ${ride.parcel_note || 'no description'}. Receiver: ${ride.recipient_name}, ${ride.recipient_phone}.`;
+    $('call').href = `tel:${client.phone}`;
     show('arrived', ride.status === 'accepted');
     show('start', ride.status === 'arrived');
     show('cancel', ride.status !== 'in_progress');
@@ -104,5 +106,5 @@ every(3000, async () => {
   }
   offer = online ? (await rpc('get_my_offer'))[0] : null;
   show('offer', !!offer);
-  if (offer) $('offer-text').textContent = `${offer.pickup_text} to ${offer.drop_text}. About KES ${offer.est_fare}. ${offer.seconds_left}s left.`;
+  if (offer) $('offer-text').textContent = `${offer.category_name}: ${offer.pickup_text} to ${offer.drop_text}. About KES ${offer.est_fare}. ${offer.seconds_left}s left.`;
 });

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kongo Rides: Account</title>
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body class="page">
+  <nav><span class="brand"><img src="icons/logo.svg" alt="">Account</span><a href="index.html">Back</a></nav>
+  <main>
+    <img id="photo" class="avatar big" src="icons/logo.svg" alt="Your photo">
+    <label>Change photo <input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+    <p id="message" role="alert"></p>
+    <form id="details">
+      <label>Full name <input id="name" required></label>
+      <label>Phone <input id="phone" type="tel" required></label>
+      <fieldset id="car" hidden disabled>
+        <label>Vehicle type <select id="category"><option value="boda_electric">Boda Electric</option><option value="boda_fuel">Boda Fuel</option><option value="car_electric">Car Electric</option><option value="car_fuel">Car Fuel</option></select></label>
+        <label>Vehicle <input id="vehicle" required></label>
+        <label>Number plate <input id="plate" required></label>
+      </fieldset>
+      <button class="primary">Save details</button>
+    </form>
+    <form id="security">
+      <h2>Email and password</h2>
+      <label>Email <input id="email" type="email" required></label>
+      <label>New password <input id="password" type="password" minlength="6" placeholder="Leave empty to keep"></label>
+      <label>Current password <input id="current" type="password" required></label>
+      <button class="primary">Update sign-in</button>
+    </form>
+    <button class="primary" id="out" type="button">Sign out</button>
+  </main>
+  <script type="module" src="js/account.js"></script>
+  <script type="module" src="js/theme.js"></script>
+</body>
+</html>

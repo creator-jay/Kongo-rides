@@ -8,10 +8,10 @@ export async function getProfile() {
   return data;
 }
 
-export async function signUp({ email, password, fullName, phone, role, vehicle, plate }) {
+export async function signUp({ email, password, fullName, phone, role, vehicle, plate, category }) {
   const { data, error } = await supabase.auth.signUp({
     email, password,
-    options: { data: { full_name: fullName, phone, role, vehicle, plate } },
+    options: { data: { full_name: fullName, phone, role, vehicle, plate, category } },
   });
   if (error) throw error;
   return data.session; // null when email confirmation is on

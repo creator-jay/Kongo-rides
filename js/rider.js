@@ -8,7 +8,24 @@ import { $, say, show, rpc, rows, every, safely } from './ui.js';
 
 $('out').onclick = signOut;
 const me = await requireRole('rider');
-const settings = await rows(supabase.from('fare_settings').select('*').single());
+const categories = await rows(supabase.from('ride_categories').select('*').order('sort'));
+let category = categories[0];
+function renderOptions() {
+  const nodes = [];
+  let group;
+  for (const c of categories) {
+    const name = c.code.startsWith('boda') ? 'Boda' : c.code.startsWith('car') ? 'Car' : 'Delivery';
+    if (name !== group) { const h = document.createElement('h2'); h.textContent = group = name; nodes.push(h); }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'option'; b.setAttribute('aria-pressed', c === category);
+    b.append(c.name, Object.assign(document.createElement('span'), { textContent: `KES ${estimateFare(route.distanceKm, route.durationMin, c)}` }));
+    b.onclick = () => { category = c; renderOptions(); };
+    nodes.push(b);
+  }
+  $('options').replaceChildren(...nodes);
+  show('parcel', category.code === 'parcel');
+  $('request').textContent = `Request ${category.name} (cash)`;
+}
 const map = createMap('map');
 $('query').placeholder = `Where to, ${me.full_name.split(' ')[0]}?`;
 const OPEN = ['requested', 'searching', 'accepted', 'arrived', 'in_progress'];
@@ -24,7 +41,7 @@ async function choose(kind, point) {
   if (rideId) return;
   if (kind === 'pickup') pickup = point; else drop = point;
   setPin(map, kind, point.lat, point.lng, kind === 'pickup' ? 'Pickup' : 'Destination');
-  route = null; line?.remove(); show('request', false); $('fare').textContent = '';
+  route = null; line?.remove(); show('request', false); show('parcel', false); $('options').replaceChildren();
   if (!pickup || !drop) return;
   const found = await getRoute(pickup, drop);
   if (pickup !== point && drop !== point) return; // a newer choice replaced this one
@@ -32,7 +49,7 @@ async function choose(kind, point) {
   line?.remove();
   line = L.polyline(route.path, { color: '#000', weight: 4 }).addTo(map);
   map.fitBounds(line.getBounds(), { padding: [30, 30] });
-  $('fare').textContent = `About KES ${estimateFare(route.distanceKm, route.durationMin, settings)}, paid in cash`;
+  renderOptions();
   show('request', true);
 }
 
@@ -66,7 +83,8 @@ $('request').onclick = safely(async () => {
     rideId = await rpc('request_ride', {
       p_pickup_lat: pickup.lat, p_pickup_lng: pickup.lng, p_pickup_text: pickup.label,
       p_drop_lat: drop.lat, p_drop_lng: drop.lng, p_drop_text: drop.label,
-      p_distance_km: +route.distanceKm.toFixed(2), p_duration_min: +route.durationMin.toFixed(1),
+      p_distance_km: +route.distanceKm.toFixed(2), p_duration_min: +route.durationMin.toFixed(1), p_category: category.code,
+      p_recipient_name: $('to-name').value, p_recipient_phone: $('to-phone').value, p_note: $('note').value,
     });
     show('plan', false);
   } finally { $('request').disabled = false; }
@@ -91,12 +109,14 @@ every(3000, async () => {
   show('cancel', live && ride.status !== 'in_progress');
   show('again', !live);
   $('status').textContent = TEXT[ride.status] + (ride.status === 'completed' ? ` Pay KES ${ride.final_fare} in cash.` : '');
-  $('driver').textContent = '';
+  $('driver').textContent = ''; show('face', false); show('call', false);
   if (['accepted', 'arrived', 'in_progress'].includes(ride.status)) {
     const d = await rows(supabase.from('drivers').select('vehicle,plate,lat,lng').eq('profile_id', ride.driver_id).maybeSingle());
-    const p = await rows(supabase.from('profiles').select('full_name,phone').eq('id', ride.driver_id).maybeSingle());
+    const p = await rows(supabase.from('profiles').select('full_name,phone,avatar_url').eq('id', ride.driver_id).maybeSingle());
     if (d && p) {
       $('driver').textContent = `${p.full_name}, ${d.vehicle}, ${d.plate}. Phone: ${p.phone ?? 'not given'}`;
+      if (p.avatar_url) { if ($('face').getAttribute('src') !== p.avatar_url) $('face').src = p.avatar_url; show('face', true); }
+      if (p.phone) { $('call').href = `tel:${p.phone}`; show('call', true); }
       if (d.lat != null) setPin(map, 'car', d.lat, d.lng, 'Driver');
     }
   } else removePin(map, 'car');

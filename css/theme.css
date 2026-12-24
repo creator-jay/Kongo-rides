@@ -45,3 +45,10 @@ ul { list-style:none; margin:0; padding:0; } li { margin-bottom:10px; padding:14
 #theme { position:fixed; z-index:1200; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); width:56px; height:56px; border-radius:50%; color:var(--ink); font-size:24px; }
 /* wide screens: map fills the window */
 @media (min-width:700px) { #map { bottom:0; } .leaflet-bottom { bottom:0; } .leaflet-bottom.leaflet-right { right:88px; } }
+.avatar { width:52px; height:52px; border-radius:50%; object-fit:cover; float:left; margin:0 12px 8px 0; }
+.avatar.big { display:block; float:none; width:104px; height:104px; margin:0 auto 12px; }
+#options h2 { margin:12px 0 6px; font-size:1rem; }
+.option { display:flex; justify-content:space-between; width:100%; margin-bottom:8px; padding:14px 18px; border:2px solid var(--edge); border-radius:20px; background:var(--field); color:inherit; font:inherit; font-weight:700; }
+.option[aria-pressed="true"] { border-color:var(--ink); }
+a.primary { display:block; text-align:center; text-decoration:none; clear:both; }
+.page form { margin-bottom:24px; }
