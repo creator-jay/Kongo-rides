@@ -24,7 +24,9 @@
           <select name="role"><option value="rider">Client</option><option value="driver">Driver</option></select>
         </label>
         <label>Full name <input name="fullName" required autocomplete="name"></label>
-        <label>Phone <input name="phone" type="tel" required autocomplete="tel"></label>
+        <label>Country <select name="country"><option value="ke" data-code="254">Kenya +254</option><option value="ug" data-code="256">Uganda +256</option><option value="tz" data-code="255">Tanzania +255</option><option value="rw" data-code="250">Rwanda +250</option><option value="ng" data-code="234">Nigeria +234</option><option value="gh" data-code="233">Ghana +233</option><option value="za" data-code="27">South Africa +27</option><option value="ae" data-code="971">UAE +971</option><option value="in" data-code="91">India +91</option><option value="gb" data-code="44">United Kingdom +44</option><option value="us" data-code="1">United States +1</option></select></label>
+        <label>City <input name="city" required placeholder="Nairobi"></label>
+        <label>Phone number <input name="phone" type="tel" required autocomplete="tel-national" placeholder="712 345 678"></label>
         <fieldset id="car" hidden disabled>
           <label>Vehicle type <select name="category"><option value="boda_electric">Boda Electric</option><option value="boda_fuel">Boda Fuel</option><option value="car_electric">Car Electric</option><option value="car_fuel">Car Fuel</option></select></label>
           <label>Vehicle <input name="vehicle" required placeholder="Toyota Vitz, white"></label>
@@ -65,6 +67,10 @@
     form.onsubmit = async (e) => {
       e.preventDefault();
       const values = Object.fromEntries(new FormData(form));
+      if (isSignUp) {
+        const code = form.elements.country.selectedOptions[0].dataset.code;
+        values.phone = '+' + code + values.phone.replace(/\D/g, '').replace(new RegExp('^(' + code + '|0)'), '');
+      }
       $('submit').disabled = true;
       $('message').textContent = '';
       try {

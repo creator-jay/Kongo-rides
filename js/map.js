@@ -15,3 +15,10 @@ export function removePin(map, key) {
   pins.get(map)[key]?.remove();
   delete pins.get(map)[key];
 }
+
+// Pulsing yellow dot for the person using the app
+const dots = new WeakMap();
+export function showMe(map, lat, lng) {
+  if (dots.has(map)) return dots.get(map).setLatLng([lat, lng]);
+  dots.set(map, L.marker([lat, lng], { icon: L.divIcon({ className: 'me-dot', iconSize: [18, 18] }), zIndexOffset: 1000 }).addTo(map).bindTooltip('You are here'));
+}

@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient.js';
 import { requireRole } from './auth.js';
-import { createMap, setPin, removePin } from './map.js';
+import { createMap, setPin, removePin, showMe } from './map.js';
+import { notify } from './notify.js';
 import { getRoute } from './routing.js';
 import { searchPlace } from './geocode.js';
 import { estimateFare } from './fare.js';
@@ -31,7 +32,9 @@ function renderOptions() {
   $('options').replaceChildren(...list.map((c) => {
     const b = el('button', { type: 'button', className: 'option' });
     b.setAttribute('aria-pressed', c === category);
-    b.append(c.name, el('span', { textContent: `KES ${estimateFare(route.distanceKm, route.durationMin, c)}` }));
+    const name = el('span', { textContent: c.name });
+    name.append(el('small', { textContent: `${route.distanceKm.toFixed(1)} km, KES ${c.per_km} per km` }));
+    b.append(name, el('span', { textContent: `KES ${estimateFare(route.distanceKm, route.durationMin, c)}` }));
     b.onclick = () => { category = c; renderOptions(); };
     return b;
   }));
@@ -68,18 +71,22 @@ document.querySelectorAll('.tiles button').forEach((b) => {
 });
 $('back').onclick = () => { drop = null; line?.remove(); removePin(map, 'drop'); view('home'); };
 map.on('click', (e) => safely(() => choose($('set-pickup').checked ? 'pickup' : 'drop', { lat: e.latlng.lat, lng: e.latlng.lng, label: 'Point on map' }))());
-navigator.geolocation.getCurrentPosition(
+let located = false;
+navigator.geolocation.watchPosition(
   ({ coords }) => {
-    if (pickup || rideId) return;
-    map.setView([coords.latitude, coords.longitude], 15);
-    safely(() => choose('pickup', { lat: coords.latitude, lng: coords.longitude, label: 'My location' }))();
+    showMe(map, coords.latitude, coords.longitude);
+    if (located) return;
+    located = true;
+    map.setView([coords.latitude, coords.longitude], 16);
+    if (!pickup && !rideId) safely(() => choose('pickup', { lat: coords.latitude, lng: coords.longitude, label: 'My location' }))();
   },
-  () => { $('set-pickup').checked = true; say('Location is off. Tap the map to set your pickup, then untick the box.'); },
+  () => { if (located) return; $('set-pickup').checked = true; say('Location is off. Tap the map to set your pickup, then untick the box.'); },
+  { enableHighAccuracy: true },
 );
 
 const shortcut = (title, point) => el('button', { type: 'button', className: 'option', textContent: title, onclick: safely(() => choose('drop', point)) });
 $('search').onsubmit = safely(async () => {
-  const found = await searchPlace($('query').value);
+  const found = await searchPlace($('query').value, me.country);
   if (!found.length) say('No place found. Tap the map instead.');
   $('places').replaceChildren(...found.map((p) => shortcut(p.label, p)));
 });
@@ -119,7 +126,7 @@ $('reserve').onclick = safely(async () => {
   if (!(at > new Date())) throw new Error('Choose a time in the future.');
   await rows(supabase.from('reservations').insert({ ride_at: at.toISOString(), pickup, dropoff: drop, category: category.code }));
   await loadShortcuts(); $('back').onclick();
-  say('Reservation saved. Open the app at that time and tap Book now.');
+  say(category.code === 'parcel' ? 'Saved. Tap Book now to send your parcel.' : 'Reserved. We look for a driver 10 minutes before your time.');
 });
 
 $('request').onclick = safely(async () => {
@@ -145,6 +152,7 @@ $('stars').replaceChildren(...[1, 2, 3, 4, 5].map((n) => el('button', { type: 'b
   stars = n;
   [...$('stars').children].forEach((b) => b.setAttribute('aria-pressed', b === e.target));
 } })));
+const findOpen = () => rows(supabase.from('rides').select('id').eq('rider_id', me.id).in('status', OPEN).limit(1));
 $('again').onclick = safely(async () => {
   if (stars) await rows(supabase.from('ratings').insert({ ride_id: rideId, stars, comment: $('comment').value.trim() || null }));
   location.reload();
@@ -155,13 +163,17 @@ if (open.length) { rideId = open[0].id; view('trip'); }
 await safely(loadShortcuts)();
 
 every(3000, async () => {
-  if (!rideId) return;
+  if (!rideId) {
+    const [next] = await findOpen();
+    if (!next) return;
+    rideId = next.id; view('trip'); await loadShortcuts();
+  }
   const read = () => rows(supabase.from('rides').select('*').eq('id', rideId).single());
   let ride = await read();
   if (['requested', 'searching'].includes(ride.status)) { await rpc('advance_ride', { p_ride_id: rideId }); ride = await read(); }
   const live = OPEN.includes(ride.status);
   const assigned = ['accepted', 'arrived', 'in_progress'].includes(ride.status);
-  if (last && last !== ride.status) navigator.vibrate?.([200, 100, 200]);
+  if (last && last !== ride.status) notify(TEXT[ride.status]);
   last = ride.status;
   setPin(map, 'pickup', ride.pickup_lat, ride.pickup_lng, 'Pickup');
   setPin(map, 'drop', ride.drop_lat, ride.drop_lng, 'Destination');
