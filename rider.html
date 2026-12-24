@@ -3,46 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kongo Rides</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" href="icons/logo.svg">
+  <title>Kongo Rides: Rider</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="icons/logo.svg">
   <link rel="stylesheet" href="css/theme.css">
 </head>
-<body class="tabbed">
-  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span><a href="account.html">Account</a></nav>
+<body>
+  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span> <a href="history.html">History</a> <button id="out" type="button">Sign out</button></nav>
   <div id="map"></div>
   <main>
     <p id="message" role="alert"></p>
-    <section id="home">
-      <h2 id="hello">Where to?</h2>
-      <div class="tiles"><button data-type="car">🚗<span>Car</span></button><button data-type="boda">🏍️<span>Boda</span></button><button data-type="parcel">📦<span>Parcel</span></button></div>
-      <form id="search" class="row"><input id="query" required placeholder="Where to?" aria-label="Destination"><button class="chip">Search</button></form>
+    <section id="plan">
+      <form id="search"><input id="query" required placeholder="Where to?" aria-label="Destination"><button>Search</button></form>
+      <div id="results"></div>
       <label class="check"><input type="checkbox" id="set-pickup"> Tapping the map sets my pickup</label>
-      <div id="due"></div><div id="places"></div>
-    </section>
-    <section id="choose" hidden>
-      <button class="chip" id="back" type="button">← Back</button>
-      <p id="summary"></p>
-      <div class="row"><button class="chip" id="save-home" type="button">Save as Home</button><button class="chip" id="save-work" type="button">Save as Work</button></div>
-      <div id="options"></div>
-      <fieldset id="parcel" hidden><label>Receiver name <input id="to-name"></label><label>Receiver phone <input id="to-phone" type="tel"></label><label>What are you sending? <input id="note"></label></fieldset>
-      <button class="primary" id="request">Request</button>
-      <details><summary>Reserve for later</summary><label>Date and time <input type="datetime-local" id="when"></label><button class="chip" id="reserve" type="button">Save reservation</button></details>
+      <p id="fare"></p>
+      <button class="primary" id="request" hidden>Request ride</button>
     </section>
     <section id="trip" hidden>
-      <h2 id="status"></h2>
-      <progress id="steps" max="4" aria-label="Trip progress"></progress>
-      <img id="face" class="avatar" alt="" hidden><p id="driver"></p>
-      <div class="row" id="safety"><a class="chip" id="call" hidden>Call driver</a><button class="chip" id="share" type="button">Share trip</button><a class="chip" href="tel:999">Emergency 999</a></div>
-      <div id="chat" hidden><h2>Chat</h2><div id="log"></div><form id="send" class="row"><input id="text" maxlength="500" placeholder="Message" aria-label="Message"><button class="chip">Send</button></form></div>
+      <h2 id="status"></h2><p id="driver"></p>
       <button class="primary" id="cancel">Cancel ride</button>
-      <div id="rate" hidden><h2>Rate your driver</h2><div class="row" id="stars"></div><input id="comment" placeholder="Comment (optional)" aria-label="Comment"></div>
-      <button class="primary" id="again" hidden>Done</button>
+      <button class="primary" id="again" hidden>New ride</button>
     </section>
   </main>
-  <div id="tabs" class="glass"><a href="rider.html" aria-current="page">Home</a><a href="history.html">Activity</a><a href="account.html">Account</a></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script type="module" src="js/rider.js"></script>
   <script type="module" src="js/theme.js"></script>
