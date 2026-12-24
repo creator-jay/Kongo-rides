@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kongo Rides: Driver</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="icons/logo.svg">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <nav><span class="brand"><img src="icons/logo.svg" alt="">Kongo Rides</span> <a href="history.html">History</a> <button id="out" type="button">Sign out</button></nav>
+  <div id="map"></div>
+  <main>
+    <h2 id="status">Loading...</h2>
+    <p id="message" role="alert"></p>
+    <button class="primary" id="toggle" hidden>Go online</button>
+    <section id="offer" hidden>
+      <p id="offer-text"></p>
+      <button class="primary" id="accept">Accept</button><button class="primary" id="decline">Decline</button>
+    </section>
+    <section id="trip" hidden>
+      <p id="places"></p>
+      <button class="primary" id="arrived">Arrived</button>
+      <button class="primary" id="start">Start trip</button>
+      <button class="primary" id="end">End trip</button>
+      <div id="confirm" hidden><button class="primary" id="paid">Cash received, finish trip</button></div>
+      <button class="primary" id="cancel">Cancel ride</button>
+    </section>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="js/driver.js"></script>
+  <script type="module" src="js/theme.js"></script>
+</body>
+</html>
